@@ -5,6 +5,7 @@ import { MODULES } from '../../utils/permissions'
 import SmtpSettings from './smtpSettings'
 import SmsSettings from './smsSettings'
 import MainSystemSettings from './mainSystemSettings'
+import WhatsAppSettings from './whatsAppSettings'
 import PaymentMethods from './paymentMethods'
 import InvoiceSettings from './invoiceSettings'
 import BillingAutomation from './billingAutomation'
@@ -27,6 +28,16 @@ const SECTIONS = [
     // The same right as email, by the user's decision.
     modules: [MODULES.ManageSmtp],
     Component: SmsSettings,
+  },
+  {
+    // Beside SMS, because they are the same decision from an operator's point of view: which
+    // channel a client is told things on. They share one queue on the server for the same reason.
+    key: 'whatsapp',
+    label: 'WhatsApp',
+    sub: 'Meta Cloud API',
+    icon: 'chat',
+    modules: [MODULES.ManageSmtp],
+    Component: WhatsAppSettings,
   },
   {
     key: 'methods',

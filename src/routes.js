@@ -17,6 +17,7 @@ const Sms = React.lazy(() => import('./views/sms/sms'))
 const Payments = React.lazy(() => import('./views/billing/payments'))
 const PaymentAttempts = React.lazy(() => import('./views/billing/paymentAttempts'))
 const MainSystemOutbox = React.lazy(() => import('./views/billing/mainSystemOutbox'))
+const MainSystemLedger = React.lazy(() => import('./views/billing/mainSystemLedger'))
 const Setup = React.lazy(() => import('./views/setup/setup'))
 const AddOnPricing = React.lazy(() => import('./views/billing/addOnPricing'))
 const BillableItems = React.lazy(() => import('./views/billing/billableItems'))
@@ -195,6 +196,14 @@ const routes = [
     element: MainSystemOutbox,
     exact: true,
     // Reading needs ViewBilling; Retry and Send now need ManageBilling, checked inside.
+    module: MODULES.ViewBilling,
+  },
+  {
+    path: '/main-system-invoices',
+    name: 'Main System Invoices and Receipts',
+    element: MainSystemLedger,
+    exact: true,
+    // Read-only, so ViewBilling is enough. It reaches their system but writes to neither.
     module: MODULES.ViewBilling,
   },
   {

@@ -120,6 +120,15 @@ const _nav = [
         module: MODULES.ViewBilling,
         icon: <span className="material-icons nav-icon">hub</span>,
       },
+      {
+        // Next to the queue: one says what we told them, the other shows their invoices and
+        // receipts. Answering a client who disputes an invoice usually needs both.
+        component: CNavItem,
+        name: 'Main System Invoices',
+        to: '/main-system-invoices',
+        module: MODULES.ViewBilling,
+        icon: <span className="material-icons nav-icon">account_balance</span>,
+      },
     ],
   },
   {

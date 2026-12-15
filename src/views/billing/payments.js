@@ -35,6 +35,7 @@ const Payments = () => {
   // Replaces window.confirm / window.prompt — the browser prefixes those with its own hostname.
   const [confirm, confirmDialog] = useConfirm()
   const api = `${process.env.REACT_APP_URL_CONFIG}/api/Payments`
+  const mainSystemApi = `${process.env.REACT_APP_URL_CONFIG}/api/MainSystem`
   const canRecord = hasModule(MODULES.RecordPayments)
 
   const authHeaders = useCallback(
@@ -72,6 +73,10 @@ const Payments = () => {
     unmatched: false,
   })
   const [simBusy, setSimBusy] = useState(false)
+
+  // Checking the main system for M-PESA payments we have not banked.
+  const [mpesaBusy, setMpesaBusy] = useState(false)
+  const [mpesaResult, setMpesaResult] = useState(null)
   const [simResults, setSimResults] = useState(null)
 
   // The other clients one payment also settles.
@@ -428,6 +433,33 @@ const Payments = () => {
     }
   }
 
+  /**
+   * Look for M-PESA payments the main system has receipted but we have not banked.
+   *
+   * Here rather than under Setup because this is where the question arises: a client says they
+   * paid, the invoice still reads unpaid, and somebody is looking at this screen. The main system
+   * sends no confirmation, so a background job reads their ledger every minute — this runs that
+   * same check immediately and says what it found.
+   */
+  const checkMpesa = async () => {
+    setMpesaBusy(true)
+    setMpesaResult(null)
+    try {
+      const r = await axios.post(`${mainSystemApi}/MatchReceipts`, {}, { headers: authHeaders() })
+      setMpesaResult({ ok: true, ...r.data })
+
+      // Reload only when something changed, so a fruitless check does not flicker the table.
+      if (r.data?.matched > 0) await load()
+    } catch (e) {
+      setMpesaResult({
+        ok: false,
+        message: e?.response?.data?.message || e?.message || 'Could not check.',
+      })
+    } finally {
+      setMpesaBusy(false)
+    }
+  }
+
   return (
     <>
       {confirmDialog}
@@ -453,6 +485,19 @@ const Payments = () => {
                 Simulate payments
               </button>
             )}
+            <button
+              type="button"
+              className="btn btn-sm cancel-btn rounded-0"
+              disabled={mpesaBusy}
+              onClick={checkMpesa}
+              title="Ask the main system whether any M-PESA payment has arrived that we have not banked"
+            >
+              <span className="material-icons" style={{ fontSize: 14, verticalAlign: -3 }}>
+                sync
+              </span>{' '}
+              {mpesaBusy ? 'Checking…' : 'Check M-PESA payments'}
+            </button>
+
             {/* The credentials themselves live under Setup. */}
             <Link to="/setup?s=mpesa" className="btn btn-sm cancel-btn rounded-0">
               <span className="material-icons" style={{ fontSize: 14, verticalAlign: -3 }}>
@@ -465,6 +510,39 @@ const Payments = () => {
       </div>
 
       {error && <div className="alert alert-danger rounded-0 py-1 mb-2 cb-fs-body">{error}</div>}
+
+      {mpesaResult && (
+        <div
+          className={`alert rounded-0 py-1 mb-2 cb-fs-body ${
+            mpesaResult.ok && mpesaResult.matched > 0
+              ? 'alert-success'
+              : mpesaResult.ok
+              ? 'alert-info'
+              : 'alert-danger'
+          }`}
+        >
+          {mpesaResult.ok ? (
+            <>
+              <span className="fw-bold">{mpesaResult.message}</span>{' '}
+              <span className="cb-fs-meta">
+                ({mpesaResult.sessionsChecked} attempt(s) checked, {mpesaResult.matched} matched)
+              </span>
+              {/* Why a ledger read failed, per client. Invisible anywhere else. */}
+              {mpesaResult.notes?.length > 0 && (
+                <ul className="mb-0 mt-1 ps-3 cb-fs-meta">
+                  {mpesaResult.notes.map((n, i) => (
+                    <li key={i}>{n}</li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <>
+              <span className="fw-bold">Could not check.</span> {mpesaResult.message}
+            </>
+          )}
+        </div>
+      )}
 
       {/* Test money in the ledger means the totals on this screen are not real. */}
       {summary?.simulated > 0 && (
