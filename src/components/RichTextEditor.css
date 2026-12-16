@@ -98,8 +98,8 @@
 .rte__box {
   min-height: inherit;
   padding: 6px 10px;
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: var(--cb-fs-doc);
+  line-height: var(--cb-lh-doc);
   color: var(--cb-ink);
   outline: none;
   overflow-wrap: anywhere; /* a pasted URL must not widen the card */
@@ -110,11 +110,12 @@
   background: var(--cb-surface);
 }
 
-/* The content itself. Margins are tightened because these fields are three lines on an invoice,
-   not an article, and the browser's default paragraph spacing makes a two-line comment look like
-   a letter. */
+/* The content itself. Every length here is `em` against --cb-fs-doc, which is the ratio PdfLayout
+   gives the same element on a 12.5px block: 8px of paragraph spacing is 0.64em, a list indent of
+   20px is 1.6em. Expressed in rem they were spacing set against the ROOT font size while the text
+   was sized against the block, so the preview drifted from the document as soon as either moved. */
 .rte__box p {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.64em;
 }
 
 .rte__box p:last-child {
@@ -123,12 +124,12 @@
 
 .rte__box ul,
 .rte__box ol {
-  margin: 0 0 0.35rem;
-  padding-left: 1.25rem;
+  margin: 0 0 0.64em;
+  padding-left: 1.6em;
 }
 
 .rte__box li {
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.24em;
 }
 
 /* A FOUR-LEVEL SCALE, not two sizes. h3/h4 used to render identically, which was fine while the
@@ -137,31 +138,37 @@
    tell apart while writing. The steps are deliberately small: this is still a block on an invoice,
    and a browser-default h1 at 2em would read as a headline shouting over the document.
 
-   Mirrors .doc-note in PdfLayout.cs, which is what the PDF actually renders. The two being in
-   step is why what the box shows is what the client receives. */
+   THE STEPS ARE THE PDF'S OWN, in `em` so they stay the PDF's own. .doc-note in PdfLayout.cs sets
+   15/14/13/12.5px on a 12.5px block — 1.2/1.12/1.04/1em. Written as rem they were absolute: an h1
+   came out at 16.8px against a 12.5px body here and 15px there, so a title that looked like a
+   headline on screen printed as a heading, and the three places this block is rendered each had a
+   different ratio. Anything added below belongs in em for the same reason. */
 .rte__box h1,
 .rte__box h2,
 .rte__box h3,
 .rte__box h4 {
   font-weight: 600;
-  margin: 0.55rem 0 0.25rem;
+  margin: 1.12em 0 0.48em;
+  line-height: 1.35;
   color: var(--cb-ink);
 }
 
 .rte__box h1 {
-  font-size: 1.05rem;
+  font-size: 1.2em;
 }
 
 .rte__box h2 {
-  font-size: 0.95rem;
+  font-size: 1.12em;
 }
 
 .rte__box h3 {
-  font-size: 0.85rem;
+  font-size: 1.04em;
 }
 
-.rte__box h4 {
-  font-size: 0.8rem;
+.rte__box h4,
+.rte__box h5,
+.rte__box h6 {
+  font-size: 1em;
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -178,7 +185,7 @@
 .rte-view hr {
   border: 0;
   border-top: 1px solid var(--cb-border);
-  margin: 0.6rem 0;
+  margin: 0.96em 0;
 }
 
 .rte__box a {
@@ -187,8 +194,8 @@
 }
 
 .rte__box blockquote {
-  margin: 0 0 0.35rem;
-  padding-left: 0.6rem;
+  margin: 0 0 0.64em;
+  padding-left: 0.8em;
   border-left: 2px solid var(--cb-border);
   color: var(--cb-muted);
 }
@@ -196,9 +203,17 @@
 /* READ-ONLY rendering of the same stored HTML — the detail panel showing what a comment says,
    next to the editor that wrote it. Shares the content rules above so the two cannot drift, which
    is the whole reason this is a class on the same stylesheet rather than inline styles at each
-   call site. */
+   call site.
+
+   IT SETS ITS OWN SIZE rather than inheriting the panel's, and that is the point. The same markup
+   is dropped into a 12.8px editor card, a 12.48px paper preview and a 12px detail row, so inherited
+   text meant the same comment was three sizes depending on which screen you opened it from — and
+   none of them the size it prints at. Callers must NOT add .cb-fs-body alongside it: that utility
+   carries !important and would win. */
 .rte-view {
   display: block;
+  font-size: var(--cb-fs-doc);
+  line-height: var(--cb-lh-doc);
   color: var(--cb-ink);
   overflow-wrap: anywhere;
 }
@@ -207,7 +222,7 @@
 .rte-view ul,
 .rte-view ol,
 .rte-view blockquote {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.64em;
 }
 
 .rte-view p:last-child,
@@ -218,7 +233,11 @@
 
 .rte-view ul,
 .rte-view ol {
-  padding-left: 1.25rem;
+  padding-left: 1.6em;
+}
+
+.rte-view li {
+  margin-bottom: 0.24em;
 }
 
 .rte-view h1,
@@ -226,25 +245,67 @@
 .rte-view h3,
 .rte-view h4 {
   font-weight: 600;
-  margin: 0.55rem 0 0.25rem;
+  margin: 1.12em 0 0.48em;
+  line-height: 1.35;
 }
 
 .rte-view h1 {
-  font-size: 1.05rem;
+  font-size: 1.2em;
 }
 
 .rte-view h2 {
-  font-size: 0.95rem;
+  font-size: 1.12em;
 }
 
 .rte-view h3 {
-  font-size: 0.85rem;
+  font-size: 1.04em;
 }
 
-.rte-view h4 {
-  font-size: 0.8rem;
+.rte-view h4,
+.rte-view h5,
+.rte-view h6 {
+  font-size: 1em;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+/* TABLES — a pasted fee schedule or responsibility matrix. Written once for the editor and the
+   read-only view together, because this is the block most likely to be judged against the PDF
+   ("will the prices line up?") and two copies of a table rule drift the fastest.
+
+   Every drawing attribute a pasted table carried — border, width, cellpadding, bgcolor — was
+   stripped on the way in, so without these rules the grid renders as unaligned text with no lines
+   at all. Mirrors .doc-note in PdfLayout.cs: same hairline, same tinted header, same padding. */
+.rte__box table,
+.rte-view table {
+  width: 100%;
+  margin: 0 0 0.8em;
+  border-collapse: collapse;
+  font-size: 0.96em; /* 12px against a 12.5px block, as the PDF sets it */
+}
+
+.rte__box th,
+.rte__box td,
+.rte-view th,
+.rte-view td {
+  padding: 0.4em 0.56em;
+  border: 1px solid var(--cb-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rte__box th,
+.rte-view th {
+  background: var(--cb-head-bg);
+  font-weight: 600;
+}
+
+.rte__box caption,
+.rte-view caption {
+  caption-side: top;
+  padding: 0 0 0.32em;
+  font-weight: 600;
+  text-align: left;
 }
 
 .rte-view a {
@@ -289,8 +350,8 @@
   padding: 16px 18px;
   background: var(--cb-surface);
   border: 1px solid var(--cb-border);
-  font-size: 0.78rem;
-  line-height: 1.7;
+  font-size: var(--cb-fs-doc);
+  line-height: var(--cb-lh-doc);
   color: var(--cb-ink);
 }
 

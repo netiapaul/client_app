@@ -788,7 +788,7 @@ const Invoices = () => {
 
         {has ? (
           <span
-            className="cb-fs-body rte-view"
+            className="rte-view"
             dangerouslySetInnerHTML={{ __html: renderRichText(viewing.comments) }}
           />
         ) : (
@@ -2622,7 +2622,7 @@ const Invoices = () => {
                       {/* Rendered, not printed as text: the comment is formatted now. */}
                       {detail.comments ? (
                         <span
-                          className="cb-fs-body rte-view"
+                          className="rte-view"
                           dangerouslySetInnerHTML={{ __html: renderRichText(detail.comments) }}
                         />
                       ) : (

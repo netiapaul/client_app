@@ -52,6 +52,17 @@ $phAMACore-color: #c58c4f;
   --cb-fs-table: 11px;
   --cb-fs-meta: 10px;
 
+  // A SIXTH step that is not part of the screen scale: the size the invoice comment PRINTS at.
+  //
+  // 12.5px/1.7 is what PdfLayout.RenderComment puts on the PDF, and this is the one piece of text
+  // in the app that is shown in order to answer "what does the client receive". It was being
+  // rendered at three different sizes — 12.8px in the editor, 12.48px in the print preview and 12px
+  // under --cb-fs-body on the invoice detail — none of which is the printed size. It is a token
+  // rather than a literal in RichTextEditor.css because the heading scale is expressed in `em`
+  // against it, so the ratios the PDF uses survive wherever the block is dropped.
+  --cb-fs-doc: 12.5px;
+  --cb-lh-doc: 1.7;
+
   // Line heights paired with the steps above: tighter as the text gets smaller, so dense tables
   // stay dense without the labels under them colliding.
   --cb-lh-tight: 1.2;

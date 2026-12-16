@@ -23,13 +23,28 @@ const ALLOWED = new Set([
   'H2',
   'H3',
   'H4',
+  'H5',
+  'H6',
   'HR',
   'A',
   'BLOCKQUOTE',
+  // Tables are kept, not flattened. A fee schedule is the part of a pasted contract that cannot
+  // be retyped as a sentence, and anything not on this list loses its text along with its tag.
+  'TABLE',
+  'THEAD',
+  'TBODY',
+  'TFOOT',
+  'TR',
+  'TH',
+  'TD',
+  'CAPTION',
 ])
 
 /** Mirrors the server's AllowedCssProperties. */
 const ALLOWED_STYLES = ['text-align', 'font-weight', 'font-style', 'text-decoration']
+
+/** Mirrors the server's AllowedAttributes, beyond href/title. Inert integers on a cell. */
+const ALLOWED_ATTRS = new Set(['colspan', 'rowspan'])
 
 const SAFE_SCHEME = /^(https?:|mailto:|tel:)/i
 
@@ -59,6 +74,7 @@ const clean = (html) => {
       }
       if (name === 'title') return
       if (name === 'style') return // handled below
+      if (ALLOWED_ATTRS.has(name)) return
       el.removeAttribute(attr.name)
     })
 
@@ -76,6 +92,13 @@ const clean = (html) => {
 
     // A link that lost its href is no longer a link.
     if (el.tagName === 'A' && !el.hasAttribute('href')) el.replaceWith(...el.childNodes)
+
+    // A span that kept nothing is weight without meaning, and a Word or Docs paste brings one per
+    // formatting run — thousands of them, 13 characters each, in a field that is counted. Mirrors
+    // the PostProcessNode hook in RichText.cs; without it here the box would report a length the
+    // server does not agree with. A span that still carries a style is the only thing holding that
+    // formatting, so it stays.
+    if (el.tagName === 'SPAN' && el.attributes.length === 0) el.replaceWith(...el.childNodes)
   })
 
   return host.innerHTML
@@ -85,8 +108,11 @@ const clean = (html) => {
 export const renderRichText = (stored) => {
   if (!stored) return ''
 
+  // Mirrors RichText.LooksLikeHtml. A value that names none of these is PLAIN TEXT written before
+  // the editor existed and is escaped below — so a tag missing from this list is not merely
+  // unstyled, it prints as literal markup on the screen.
   const hasTags =
-    /<\s*\/?\s*(p|br|div|span|strong|b|em|i|u|s|ul|ol|li|h1|h2|h3|h4|hr|a|blockquote)\b/i.test(
+    /<\s*\/?\s*(p|br|div|span|strong|b|em|i|u|s|ul|ol|li|h1|h2|h3|h4|h5|h6|hr|a|blockquote|table|thead|tbody|tfoot|tr|th|td|caption)\b/i.test(
       stored,
     )
 

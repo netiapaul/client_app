@@ -10,7 +10,7 @@ const axios = require('axios')
 /** The comment printed on an invoice, on a page of its own. */
 
 /** Matches RichText.MaxLength. Counted in HTML, not in visible words — the hint says so. */
-const RICH_MAX = 32000
+const RICH_MAX = 500000
 
 const api = `${process.env.REACT_APP_URL_CONFIG}/api/Invoices`
 
@@ -252,7 +252,7 @@ const InvoiceComment = ({ mode = 'invoice' }) => {
                 />
               ) : (
                 <div
-                  className="cb-fs-body rte-view"
+                  className="rte-view"
                   dangerouslySetInnerHTML={{ __html: renderRichText(draft) }}
                 />
               )}
